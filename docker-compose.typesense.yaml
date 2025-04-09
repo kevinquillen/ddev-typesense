@@ -1,16 +1,19 @@
 #ddev-generated
 services:
-  typesense:
-    container_name: ddev-${DDEV_SITENAME}-typesense
-    hostname: ${DDEV_SITENAME}-typesense
+  server:
+    container_name: ddev-${DDEV_SITENAME}-server
     image: typesense/typesense:28.0
     command: '--data-dir /data --enable-cors'
     networks: [default, ddev_default]
-    restart: "no"
+    restart: "on-failure"
+    expose:
+      - "8108"
+      - "8109"
     environment:
       - TYPESENSE_API_KEY=${TYPESENSE_API_KEY:-ddev}
-    ports:
-      - "8108:8108"
+      - VIRTUAL_HOST=$DDEV_HOSTNAME
+      - HTTP_EXPOSE=8108:8108
+      - HTTPS_EXPOSE=8109:8108
     labels:
       com.ddev.site-name: ${DDEV_SITENAME}
       com.ddev.approot: $DDEV_APPROOT
@@ -22,19 +25,19 @@ services:
   # access the Typesense service at http://typesense:8108
   web:
     links:
-      - typesense:typesense
-  typesense_admin:
-    container_name: ddev-${DDEV_SITENAME}-typesense-admin
+      - server:typesense
+  admin:
+    container_name: ddev-${DDEV_SITENAME}-admin
     image: ghcr.io/bfritscher/typesense-dashboard:latest
-    restart: "no"
+    restart: always
     labels:
       com.ddev.site-name: ${DDEV_SITENAME}
       com.ddev.approot: $DDEV_APPROOT
-    ports:
-      - "8109:80"
+    expose:
+      - "80"
     environment:
-      - VIRTUAL_HOST=typesense.$DDEV_HOSTNAME
-    external_links:
-      - "ddev-router:${DDEV_SITENAME}.${DDEV_TLD}"
+      - VIRTUAL_HOST=$DDEV_HOSTNAME
+      - HTTP_EXPOSE=8110:80
+      - HTTPS_EXPOSE=8111:80
 volumes:
   typesense:
