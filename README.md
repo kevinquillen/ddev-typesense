@@ -30,6 +30,20 @@ You can access the admin dashboard by navigating to this URL in your browser:
 
 To login, provide the configured API key, `127.0.0.1` as the hostname, and `8108` as the port. Leave the path blank.
 
+## Command Line Access
+
+You can also inspect and operate on the local Typesense server from your terminal with [TypesenseKit](https://github.com/akshitkrnagpal/typesensekit):
+
+```shell
+TYPESENSE_URL=http://127.0.0.1:8108 TYPESENSE_API_KEY=ddev \
+  npm exec --yes --package @typesensekit/cli -- tsk health --input '{}'
+
+TYPESENSE_URL=http://127.0.0.1:8108 TYPESENSE_API_KEY=ddev \
+  npm exec --yes --package @typesensekit/cli -- tsk collections.list --input '{}'
+```
+
+For a project-specific API key, replace `ddev` with the value configured in `.ddev/.env`.
+
 # Drupal and Search API
 
 If you are using Drupal, you can use Search API and the Search API Typesense modules to connect to the running Typesense instance.
